@@ -307,8 +307,8 @@
     function render() {
       const list = document.getElementById('list');
       const filtered = items.filter(item => {
-        if (filter === 'active') return !item.checked;
-        if (filter === 'done')   return item.checked;
+        if (filter === 'active') return !item.completed;
+        if (filter === 'done')   return item.completed;
         return true;
       });
 
@@ -320,16 +320,16 @@
           </div>`;
       } else {
         list.innerHTML = filtered.map(item => `
-          <div class="item ${item.checked ? 'checked' : ''}" id="item-${item.id}">
+          <div class="item ${item.completed ? 'checked' : ''}" id="item-${item.id}">
             <div class="checkbox" onclick="toggleItem(${item.id})"></div>
-            <span class="text">${escapeHtml(item.text)}</span>
+            <span class="text">${escapeHtml(item.name)}</span>
             <button class="delete-btn" onclick="deleteItem(${item.id})">✕</button>
           </div>
         `).join('');
       }
 
       const total = items.length;
-      const done  = items.filter(i => i.checked).length;
+      const done  = items.filter(i => i.completed).length;
       document.getElementById('total-stat').textContent = `전체 ${total}개`;
       document.getElementById('done-stat').textContent  = `완료 ${done}개`;
     }
@@ -345,7 +345,7 @@
       const id = Date.now();
       const { error } = await db
         .from('shopping_items')
-        .insert({ id, text, checked: false });
+        .insert({ id, name: text, completed: false });
       if (error) { console.error(error); return; }
       input.value = '';
       input.focus();
@@ -357,7 +357,7 @@
       if (!item) return;
       const { error } = await db
         .from('shopping_items')
-        .update({ checked: !item.checked })
+        .update({ completed: !item.completed })
         .eq('id', id);
       if (error) { console.error(error); return; }
       await loadItems();
@@ -365,8 +365,7 @@
 
     async function deleteItem(id) {
       const { error } = await db
-        .from('shopping_items'
-        )
+        .from('shopping_items')
         .delete()
         .eq('id', id);
       if (error) { console.error(error); return; }
@@ -377,7 +376,7 @@
       const { error } = await db
         .from('shopping_items')
         .delete()
-        .eq('checked', true);
+        .eq('completed', true);
       if (error) { console.error(error); return; }
       await loadItems();
     }
